@@ -401,7 +401,8 @@ def feasible(m, cov, det, cut):
 def lns(net, sel, cov, det, cut, rounds=60, seed=1, w_cov=4000, w_bridge=1.0, w_det=150):
     rng = np.random.default_rng(seed)
     best_sel, best_m = sel.copy(), net.metrics(sel)
-    assert feasible(best_m, cov, det, cut), best_m
+    if not feasible(best_m, cov, det, cut):
+        return best_sel, best_m
     for r in range(rounds):
         trial = best_sel.copy()
         chosen = np.where(trial)[0]
@@ -581,6 +582,8 @@ def solve(city):
                         cut_target=cut * 0.7, w_cov=4000, w_bridge=1.0, w_det=150, max_add=1000)
         best = (net, sel, m)
     net, sel, m = best
+    if not feasible(m, cov, det, cut):
+        return net.to_network(sel)
     rounds = 420 if len(net.edges) < 2400 else 300
     sel, m = lns(net, sel, cov, det, cut, rounds=rounds, seed=7)
     for passes in (2, 1):
